@@ -1,4 +1,6 @@
 descargas/
+video/
+*.mp4
 Voleamos-vista-local.html
 .vercel
 .DS_Store
