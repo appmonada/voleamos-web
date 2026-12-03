@@ -2,7 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/s/:id", "destination": "/api/share?type=s&id=:id" },
+    { "source": "/t/:id", "destination": "/api/share?type=t&id=:id" },
+    { "source": "/live/:id", "destination": "/api/share?type=live&id=:id" }
+  ],
   "headers": [
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
     {
       "source": "/descargas/(.*)\\.apk",
       "headers": [

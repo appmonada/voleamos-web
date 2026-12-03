@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.voleamos.voleamos_app",
+      "sha256_cert_fingerprints": [
+        "EF:5D:40:71:01:9C:00:5B:02:4A:3C:5E:92:44:C0:A7:F1:C5:51:52:9F:F8:C0:B4:00:61:CD:64:57:F1:5E:3F"
+      ]
+    }
+  }
+]
