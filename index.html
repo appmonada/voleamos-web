@@ -347,7 +347,8 @@ h1 em {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.status { margin: 8px 0 0; color: var(--light-coral); font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+.status { margin: 12px 0 0; padding: 11px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #F8FAFC; font-size: 13px; line-height: 1.5; font-weight: 500; text-align: left; max-width: 520px; }
+.status strong { color: var(--light-coral); font-weight: 700; }
 .status:empty { display: none; }
 
 .hero-facts {
@@ -4139,7 +4140,16 @@ var qrcode = function() {
           if (statusEl) statusEl.textContent = "Para probar la descarga, abre este HTML desde la carpeta donde está el APK.";
           return;
         }
-        if (statusEl) statusEl.textContent = "Cuando termine la descarga, abre el APK desde Descargas.";
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/share?type=download&source=landing");
+          } else {
+            fetch("/api/share?type=download&source=landing", { method: "POST", keepalive: true });
+          }
+        } catch (_) {}
+        if (statusEl) {
+          statusEl.innerHTML = "✅ <strong>Instalación rápida:</strong> 1) Abre <strong>Voleamos-1.0.0.apk</strong> desde tus Descargas. 2) Si Android muestra <em>Google Play Protect</em>, toca <strong>Más detalles → Instalar de todos modos</strong> (app verificada y sin anuncios).";
+        }
       });
     });
   } else {

@@ -42,8 +42,7 @@ function formatLimaDate(iso) {
 
 function cleanNotes(notes) {
   if (!notes) return '';
-  // Strip any internal JSON metadata prefix/suffix if present
-  return String(notes).replace(/\{[\s\S]*\}$/, '').trim();
+  return String(notes).split('[voleamos_meta]')[0].trim();
 }
 
 function renderShell({ title, description, canonicalPath, appSchemeUrl, badgeText, isLive, cardHtml, livePollerCode }) {
@@ -280,11 +279,32 @@ function renderShell({ title, description, canonicalPath, appSchemeUrl, badgeTex
       ${cardHtml}
       <div class="actions">
         <a class="btn btn-primary" id="open-app-btn" href="${esc(appSchemeUrl)}">Abrir en la app VOLEAMOS</a>
-        <a class="btn btn-secondary" href="${esc(APK_URL)}" download>¿No tienes la app? Descargar APK (Android)</a>
+        <a class="btn btn-secondary" id="dl-apk-btn" href="${esc(APK_URL)}" download>¿No tienes la app? Descargar APK (Android)</a>
+        <p id="pp-tip" style="display:none;margin:4px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.07);border:1px solid var(--border);font-size:12.5px;line-height:1.45;color:#E2E8F0;">
+          ✅ <strong>Instalación rápida:</strong> 1) Abre el APK al terminar la descarga. 2) Si aparece <em>Play Protect</em>, toca <strong>Más detalles → Instalar de todos modos</strong>.
+        </p>
       </div>
     </section>
     <p class="foot">Comunidad de vóley en Lima · <a href="${SITE_ORIGIN}/">Ver más en voleamos-web.vercel.app</a></p>
   </main>
+  <script>
+    (function () {
+      var dlBtn = document.getElementById('dl-apk-btn');
+      var tip = document.getElementById('pp-tip');
+      if (dlBtn) {
+        dlBtn.addEventListener('click', function () {
+          if (tip) tip.style.display = 'block';
+          try {
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon('/api/share?type=download&source=share');
+            } else {
+              fetch('/api/share?type=download&source=share', { method: 'POST', keepalive: true });
+            }
+          } catch (_) {}
+        });
+      }
+    })();
+  </script>
   ${
     livePollerCode
       ? `<script>
@@ -328,6 +348,25 @@ export default async function handler(req) {
   const type = (url.searchParams.get('type') || '').trim();
   const id = (url.searchParams.get('id') || '').trim();
   const format = (url.searchParams.get('format') || 'html').trim();
+
+  if (type === 'download' && req.method === 'POST') {
+    const source = (url.searchParams.get('source') || 'landing').slice(0, 24);
+    try {
+      const r = await fetch(`${SHARE_FN_URL}?source=${encodeURIComponent(source)}`, {
+        method: 'POST',
+      });
+      const out = await r.text();
+      return new Response(out, {
+        status: r.status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    } catch {
+      return new Response('{"ok":false}', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+  }
 
   if (!['s', 't', 'live'].includes(type) || !id) {
     return Response.redirect(`${SITE_ORIGIN}/`, 302);
