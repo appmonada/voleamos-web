@@ -4111,8 +4111,17 @@ var qrcode = function() {
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   if (isAppleMobile) {
-    downloadButtons.forEach(({ el }) => { el.hidden = true; });
-    const iosMessage = "La instalación directa está disponible para Android.";
+    downloadButtons.forEach(({ el, statusEl }) => {
+      el.hidden = false;
+      el.href = "/app/";
+      el.removeAttribute("download");
+      const label = el.querySelector("span");
+      if (label) label.textContent = "Abrir VOLEAMOS en iPhone";
+      if (statusEl) {
+        statusEl.innerHTML = "📲 <strong>Instálala en tu iPhone (Safari):</strong> toca <strong>Compartir (⬆️)</strong> abajo y luego <strong>Agregar a inicio</strong> para usarla a pantalla completa.";
+      }
+    });
+    const iosMessage = "Web App para iPhone (Safari) · Gratis · Sin App Store";
     detail.textContent = iosMessage;
     if (finalDetail) {
       finalDetail.textContent = iosMessage;

@@ -280,6 +280,7 @@ function renderShell({ title, description, canonicalPath, appSchemeUrl, badgeTex
       <div class="actions">
         <a class="btn btn-primary" id="open-app-btn" href="${esc(appSchemeUrl)}">Abrir en la app VOLEAMOS</a>
         <a class="btn btn-secondary" id="dl-apk-btn" href="${esc(APK_URL)}" download>¿No tienes la app? Descargar APK (Android)</a>
+        <a class="btn btn-secondary" id="ios-pwa-btn" href="${SITE_ORIGIN}/app/" style="display:none;">Abrir VOLEAMOS en iPhone (Safari)</a>
         <p id="pp-tip" style="display:none;margin:4px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.07);border:1px solid var(--border);font-size:12.5px;line-height:1.45;color:#E2E8F0;">
           ✅ <strong>Instalación rápida:</strong> 1) Abre el APK al terminar la descarga. 2) Si aparece <em>Play Protect</em>, toca <strong>Más detalles → Instalar de todos modos</strong>.
         </p>
@@ -289,9 +290,20 @@ function renderShell({ title, description, canonicalPath, appSchemeUrl, badgeTex
   </main>
   <script>
     (function () {
+      var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var openBtn = document.getElementById('open-app-btn');
       var dlBtn = document.getElementById('dl-apk-btn');
+      var iosBtn = document.getElementById('ios-pwa-btn');
       var tip = document.getElementById('pp-tip');
-      if (dlBtn) {
+      if (isIOS) {
+        if (openBtn) openBtn.style.display = 'none';
+        if (dlBtn) dlBtn.style.display = 'none';
+        if (iosBtn) iosBtn.style.display = 'flex';
+        if (tip) {
+          tip.innerHTML = '📲 <strong>iPhone (Safari):</strong> toca <strong>Compartir (⬆️) → Agregar a inicio</strong> para instalar VOLEAMOS como app en tu pantalla.';
+          tip.style.display = 'block';
+        }
+      } else if (dlBtn) {
         dlBtn.addEventListener('click', function () {
           if (tip) tip.style.display = 'block';
           try {
